@@ -1,0 +1,69 @@
+<div class="pedidos-container">
+  <div class="header">
+    <h2>Lista de Pedidos</h2>
+    <button class="btn btn-primary" routerLink="/pedidos/nuevo">
+      Nuevo Pedido
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Cargando pedidos...
+  </div>
+
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+    <button class="btn btn-secondary" (click)="cargarPedidos()">Reintentar</button>
+  </div>
+
+  <div *ngIf="!loading && !error" class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Fecha</th>
+          <th>Total</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let pedido of pedidos">
+          <td>{{ pedido.pedidoId }}</td>
+          <td>
+            {{ pedido.clienteId }}<ng-container *ngIf="pedido.clienteNombre"> - {{ pedido.clienteNombre }}</ng-container>
+          </td>
+          <td>{{ pedido.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ pedido.totalPedido | currency:'USD':'symbol':'1.2-2' }}</td>
+          <td>
+            <span class="badge" [ngClass]="getEstadoClass(pedido.estado)">
+              {{ pedido.estado }}
+            </span>
+          </td>
+          <td>
+            <div class="actions">
+              <button
+                *ngIf="pedido.estado === EstadoPedido.Registrado"
+                class="btn btn-sm btn-success"
+                (click)="confirmarPedido(pedido.pedidoId)"
+                title="Confirmar pedido">
+                ✓ Confirmar
+              </button>
+              <button
+                *ngIf="pedido.estado === EstadoPedido.Registrado"
+                class="btn btn-sm btn-danger"
+                (click)="anularPedido(pedido.pedidoId)"
+                title="Anular pedido">
+                ✗ Anular
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="pedidos.length === 0" class="empty">
+      No hay pedidos registrados
+    </div>
+  </div>
+</div>

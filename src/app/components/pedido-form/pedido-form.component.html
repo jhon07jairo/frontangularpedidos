@@ -1,0 +1,126 @@
+<div class="form-container">
+  <div class="header">
+    <h2>Nuevo Pedido</h2>
+  </div>
+
+  <form [formGroup]="pedidoForm" (ngSubmit)="onSubmit()">
+    <div class="form-section">
+      <h3>Información del Cliente</h3>
+      <div class="form-group">
+        <label for="clienteId">Cliente ID *</label>
+        <input
+          type="number"
+          id="clienteId"
+          class="form-control"
+          formControlName="clienteId"
+          placeholder="Ingrese el ID del cliente">
+        <div class="error-message" *ngIf="pedidoForm.get('clienteId')?.touched && pedidoForm.get('clienteId')?.invalid">
+          El ID del cliente es requerido
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="direccionEntrega">Dirección de Entrega *</label>
+        <input
+          type="text"
+          id="direccionEntrega"
+          class="form-control"
+          formControlName="direccionEntrega"
+          placeholder="Dirección de entrega">
+        <div class="error-message" *ngIf="pedidoForm.get('direccionEntrega')?.touched && pedidoForm.get('direccionEntrega')?.invalid">
+          La dirección de entrega es requerida
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-header">
+        <h3>Detalles del Pedido</h3>
+        <button type="button" class="btn btn-secondary" (click)="agregarDetalle()">
+          + Agregar Producto
+        </button>
+      </div>
+
+      <div formArrayName="detalles">
+        <div class="detalle-item" *ngFor="let detalle of detalles.controls; let i = index" [formGroupName]="i">
+          <div class="detalle-header">
+            <h4>Producto {{ i + 1 }}</h4>
+            <button
+              type="button"
+              class="btn btn-danger btn-sm"
+              (click)="eliminarDetalle(i)"
+              [disabled]="detalles.length === 1">
+              ✗ Eliminar
+            </button>
+          </div>
+
+          <div class="detalle-fields">
+            <div class="form-group">
+              <label [for]="'productoId-' + i">Producto ID *</label>
+              <input
+                type="number"
+                [id]="'productoId-' + i"
+                class="form-control"
+                formControlName="productoId"
+                placeholder="ID del producto">
+              <div class="error-message" *ngIf="detalle.get('productoId')?.touched && detalle.get('productoId')?.invalid">
+                Requerido
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label [for]="'cantidad-' + i">Cantidad *</label>
+              <input
+                type="number"
+                [id]="'cantidad-' + i"
+                class="form-control"
+                formControlName="cantidad"
+                placeholder="Cantidad">
+              <div class="error-message" *ngIf="detalle.get('cantidad')?.touched && detalle.get('cantidad')?.invalid">
+                Requerido
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label [for]="'valorUnitario-' + i">Valor Unitario *</label>
+              <input
+                type="number"
+                step="0.01"
+                [id]="'valorUnitario-' + i"
+                class="form-control"
+                formControlName="valorUnitario"
+                placeholder="Valor unitario">
+              <div class="error-message" *ngIf="detalle.get('valorUnitario')?.touched && detalle.get('valorUnitario')?.invalid">
+                Requerido
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Subtotal</label>
+              <div class="subtotal">
+                {{ calcularSubtotal(i) | currency:'USD':'symbol':'1.2-2' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="total-section">
+      <h3>Total: {{ calcularTotal() | currency:'USD':'symbol':'1.2-2' }}</h3>
+    </div>
+
+    <div class="error-message" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="cancelar()" [disabled]="submitting">
+        Cancelar
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="pedidoForm.invalid || submitting">
+        {{ submitting ? 'Guardando...' : 'Crear Pedido' }}
+      </button>
+    </div>
+  </form>
+</div>

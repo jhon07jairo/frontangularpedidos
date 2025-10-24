@@ -59,7 +59,8 @@
               "buildTarget": "pedidosfront:build:production"
             },
             "development": {
-              "buildTarget": "pedidosfront:build:development"
+              "buildTarget": "pedidosfront:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
@@ -88,5 +89,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }
